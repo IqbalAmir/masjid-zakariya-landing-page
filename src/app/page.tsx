@@ -35,6 +35,7 @@ const audiences = [
   ["Community Centres", "Keep members informed with news, events, reminders, and useful resources."],
 ];
 const options = ["Prayer Times","Jama'ah Timetable","Monthly Timetable","News / Announcements","Events","Donations","Push Notifications","Duas","Qibla Compass","Tasbeeh Counter","Admin Dashboard","Other"];
+const contactEmail = "icebyteapp@proton.me";
 
 function Phone({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
   const deviceSrc = src.replace("/images/", "/images/phones/");
@@ -62,7 +63,7 @@ export default function Home() {
     const data = new FormData(e.currentTarget);
     const org = String(data.get("orgName") || "");
     const body = [`Name: ${data.get("fullName")}`, `Organisation: ${org}`, `Organisation type: ${data.get("orgType")}`, `Email: ${data.get("email")}`, `Phone: ${data.get("phone") || "Not provided"}`, `Features: ${selected.join(", ") || "None selected"}`, "", "Message:", String(data.get("message") || "No message provided")].join("\n");
-    window.location.href = `mailto:info@masjidzakariya.co.uk?subject=${encodeURIComponent(`App enquiry from ${org}`)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(`App enquiry from ${org}`)}&body=${encodeURIComponent(body)}`;
     setMailReady(true);
   };
 
@@ -98,7 +99,7 @@ export default function Home() {
 
       <section id="request" className="section request"><Heading eyebrow="Get Started" title="Tell us about your app idea" text="Share your requirements and we'll help you understand what's possible for your organisation."/>
         {mailReady ? <div className="success"><Mail/><h3>Your email is ready to send.</h3><p>Your email app should now be open with your enquiry ready to send.</p><button onClick={()=>setMailReady(false)}>Return to the form</button></div> :
-        <form onSubmit={sendMail}><div className="form-grid"><Field name="fullName" label="Full Name *"/><Field name="orgName" label="Organisation Name *"/><Field name="email" label="Email Address *" type="email"/><Field name="phone" label="Phone Number"/></div><label>Organisation Type *<select name="orgType" required defaultValue=""><option value="" disabled>Select your organisation type</option>{["Mosque","Madrasah","Charity","Community Centre","Other"].map(x=><option key={x}>{x}</option>)}</select></label><label>What features are you interested in?</label><div className="feature-options">{options.map(x=><button type="button" className={selected.includes(x)?"chosen":""} onClick={()=>setSelected(s=>s.includes(x)?s.filter(y=>y!==x):[...s,x])} key={x}>{x}</button>)}</div><label>Message<textarea name="message" rows={5} placeholder="Tell us what you want your app to do..."/></label><button className="button submit" type="submit"><Mail/> Open Email App</button><small>Opens your email app with the enquiry addressed to info@masjidzakariya.co.uk.</small></form>}
+        <form onSubmit={sendMail}><div className="form-grid"><Field name="fullName" label="Full Name *"/><Field name="orgName" label="Organisation Name *"/><Field name="email" label="Email Address *" type="email"/><Field name="phone" label="Phone Number"/></div><label>Organisation Type *<select name="orgType" required defaultValue=""><option value="" disabled>Select your organisation type</option>{["Mosque","Madrasah","Charity","Community Centre","Other"].map(x=><option key={x}>{x}</option>)}</select></label><label>What features are you interested in?</label><div className="feature-options">{options.map(x=><button type="button" className={selected.includes(x)?"chosen":""} onClick={()=>setSelected(s=>s.includes(x)?s.filter(y=>y!==x):[...s,x])} key={x}>{x}</button>)}</div><label>Message<textarea name="message" rows={5} placeholder="Tell us what you want your app to do..."/></label><button className="button submit" type="submit"><Mail/> Open Email App</button><small>Opens your email app with the enquiry addressed to {contactEmail}.</small></form>}
       </section>
     </main>
     <footer><div><div className="brand"><Image src="/images/icebyte-logo.webp" alt="Icebyte" width={80} height={80}/><b>Icebyte</b></div><p>Modern mobile app experiences for mosques, madrasahs, charities, and Islamic community organisations.</p></div><div><h4>Quick Links</h4>{nav.slice(0,3).map(x=><a href={x[1]} key={x[1]}>{x[0]}</a>)}</div><div><h4>Start a Conversation</h4><a href="#request">Tell us what your community needs</a></div></footer>
