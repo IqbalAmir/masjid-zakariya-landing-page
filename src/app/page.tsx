@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Apple, ArrowRight, ArrowUpRight, Check, Mail, Menu, Play, X } from "lucide-react";
 
 const nav = [["Features", "#features"], ["Screens", "#screens"], ["Why It Works", "#benefits"], ["Process", "#process"]];
@@ -49,11 +49,28 @@ function Heading({ eyebrow, title, text, light = false }: { eyebrow: string; tit
 export default function Home() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [mailReady, setMailReady] = useState(false);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const currentScrollY = window.scrollY;
+      const distance = currentScrollY - lastScrollY.current;
+
+      setScrolled(currentScrollY > 24);
+
+      if (currentScrollY <= 24) {
+        setHeaderHidden(false);
+      } else if (distance > 8) {
+        setHeaderHidden(true);
+      } else if (distance < -8) {
+        setHeaderHidden(false);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
     onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -68,7 +85,7 @@ export default function Home() {
   };
 
   return <>
-    <header className={`site-header ${scrolled || open ? "raised" : ""}`}>
+    <header className={`site-header ${scrolled || open ? "raised" : ""} ${headerHidden && !open ? "header-hidden" : ""}`}>
       <nav>
         <a href="#" className="brand"><Image src="/images/icebyte-logo.webp" alt="Icebyte" width={80} height={80}/><span><b>Icebyte</b><small>Digital experiences for communities</small></span></a>
         <div className="desktop-nav">{nav.map(([label,href]) => <a key={href} href={href}>{label}</a>)}<a className="button small" href="#request">Request Your App</a></div>
